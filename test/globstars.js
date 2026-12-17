@@ -433,5 +433,28 @@ describe('stars', () => {
       assert(isMatch('a/bb/c/ddd.md', 'a/*/c/*.md'));
       assert(isMatch('a/bbbb/c/ddd.md', 'a/*/c/*.md'));
     });
+
+    it('should match paths containing newlines', () => {
+      assert(isMatch('hello\nworld', '**'));
+      assert(isMatch('foo/hello\nworld', '**/*'));
+      assert(isMatch('foo\nbar/bar', '**/bar'));
+      assert(isMatch('foo\nbar/baz\nqux', '**/**'));
+      assert(isMatch('hello\rworld', '**'));
+      assert(isMatch('foo/hello\r\nworld', '**/*'));
+      assert(isMatch('foo\rbar/bar', '**/bar'));
+    });
+
+    it('should match paths containing other line terminators', () => {
+      assert(isMatch('hello\u2028world', '**'));
+      assert(isMatch('foo\u2029bar/bar', '**/bar'));
+      assert(isMatch('a/b\nc/d.js', 'a/**/*.js'));
+      assert(isMatch('\nfoo/bar', '**/bar'));
+    });
+
+    it('should not match dot segments in paths containing newlines', () => {
+      assert(!isMatch('foo\n/.bar', '**'));
+      assert(!isMatch('foo\nbar/.baz/qux', '**/qux'));
+      assert(isMatch('foo\nbar/.baz/qux', '**/qux', { dot: true }));
+    });
   });
 });
